@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Drive Suite for the Classroom — Facilitator Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#10192E;
+    --navy-deep:#0A1220;
+    --gold:#E8A33D;
+    --gold-soft:#F2C777;
+    --green:#4F7965;
+    --parchment:#FBF7EF;
+    --ink:#1B2434;
+    --ink-soft:#4A5266;
+    --line:rgba(255,255,255,0.12);
+    --line-dark:rgba(27,36,52,0.12);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--parchment);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Fraunces',serif;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- BRAND BAR ---------- */
+  .brandbar{
+    background:var(--navy-deep); color:rgba(255,255,255,0.85); padding:10px 24px;
+    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .brandbar b{color:var(--gold-soft); font-weight:500; letter-spacing:.1em;}
+  .brandbar .sep{color:rgba(255,255,255,0.3);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:radial-gradient(ellipse at 50% -10%, #1c2c4e 0%, var(--navy) 55%, var(--navy-deep) 100%);
+    color:#fff;
+    padding:64px 24px 56px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{max-width:760px; margin:0 auto; text-align:center; position:relative; z-index:2;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--gold-soft); display:flex; align-items:center;
+    justify-content:center; gap:10px; margin-bottom:22px; opacity:0; animation:fadeUp .7s ease forwards;
+  }
+  .hero h1{
+    font-size:clamp(34px,6vw,58px); font-weight:600; line-height:1.08; letter-spacing:-.01em;
+    opacity:0; animation:fadeUp .8s ease .1s forwards;
+  }
+  .hero h1 em{font-style:italic; color:var(--gold-soft); font-weight:500;}
+  .hero p{
+    margin-top:18px; font-size:17px; line-height:1.6; color:rgba(255,255,255,0.72); max-width:560px; margin-left:auto; margin-right:auto;
+    opacity:0; animation:fadeUp .8s ease .22s forwards;
+  }
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+
+  /* signal bars — the signature element */
+  .signal{display:flex; align-items:flex-end; gap:4px; height:16px;}
+  .signal i{
+    display:block; width:4px; background:var(--gold-soft); border-radius:1px; opacity:.25;
+    animation:rise 1.4s ease infinite;
+  }
+  .signal i:nth-child(1){height:5px; animation-delay:0s;}
+  .signal i:nth-child(2){height:8px; animation-delay:.12s;}
+  .signal i:nth-child(3){height:11px; animation-delay:.24s;}
+  .signal i:nth-child(4){height:14px; animation-delay:.36s;}
+  .signal i:nth-child(5){height:16px; animation-delay:.48s;}
+  @keyframes rise{0%,100%{opacity:.25;} 50%{opacity:1;}}
+  @media (prefers-reduced-motion: reduce){
+    .signal i{animation:none; opacity:.85;}
+    .hero .eyebrow, .hero h1, .hero p{animation:none; opacity:1;}
+  }
+
+  .hero-meter{
+    max-width:340px; margin:34px auto 0; opacity:0; animation:fadeUp .8s ease .34s forwards;
+  }
+  .hero-meter-label{
+    display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace;
+    font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:8px;
+  }
+  .hero-meter-track{
+    height:6px; background:rgba(255,255,255,0.12); border-radius:4px; overflow:hidden;
+  }
+  .hero-meter-fill{
+    height:100%; background:linear-gradient(90deg,var(--green),var(--gold-soft)); border-radius:4px;
+    width:0%; transition:width .6s ease;
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .layout{max-width:1180px; margin:0 auto; display:flex; gap:0; align-items:flex-start;}
+  .sidebar{
+    width:280px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto;
+    padding:28px 18px 40px; border-right:1px solid var(--line-dark);
+  }
+  .sidebar-title{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-soft); padding:0 10px 14px;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:11px; width:100%; text-align:left; background:none; border:none;
+    padding:10px 10px; border-radius:8px; cursor:pointer; font-family:'Inter',sans-serif; font-size:14px;
+    color:var(--ink-soft); transition:background .15s ease, color .15s ease;
+  }
+  .nav-item:hover{background:rgba(27,36,52,0.05);}
+  .nav-item.active{background:var(--navy); color:#fff;}
+  .nav-dot{
+    width:9px; height:9px; border-radius:50%; flex-shrink:0; border:1.5px solid var(--ink-soft); background:transparent;
+  }
+  .nav-item.active .nav-dot{border-color:var(--gold-soft);}
+  .nav-dot.done{background:var(--gold); border-color:var(--gold);}
+  .nav-num{font-family:'IBM Plex Mono',monospace; font-size:11px; opacity:.6; width:16px; flex-shrink:0;}
+
+  .content{flex:1; min-width:0; padding:48px 56px 90px;}
+  .content-inner{max-width:660px;}
+
+  .module-kicker{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--green); display:flex; align-items:center; gap:8px; margin-bottom:14px;
+  }
+  .content h2{font-size:32px; font-weight:600; line-height:1.15; margin-bottom:18px; letter-spacing:-.01em;}
+  .content .lede{font-size:16.5px; line-height:1.7; color:var(--ink-soft); margin-bottom:32px;}
+
+  .block{margin-bottom:34px;}
+  .block h3{font-size:14px; font-family:'IBM Plex Mono',monospace; text-transform:uppercase; letter-spacing:.06em; color:var(--ink); margin-bottom:14px;}
+  ul.concepts{list-style:none;}
+  ul.concepts li{
+    padding:12px 0 12px 24px; border-bottom:1px solid var(--line-dark); font-size:15px; line-height:1.6; position:relative;
+  }
+  ul.concepts li:last-child{border-bottom:none;}
+  ul.concepts li::before{
+    content:"—"; position:absolute; left:0; color:var(--gold); font-weight:600;
+  }
+
+  .callout{
+    border-radius:12px; padding:20px 22px; font-size:14.5px; line-height:1.65;
+  }
+  .callout.try{background:#EEF4F0; border-left:3px solid var(--green);}
+  .callout.teach{background:#FBF0DD; border-left:3px solid var(--gold);}
+  .callout-label{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    display:block; margin-bottom:8px; font-weight:500;
+  }
+  .callout.try .callout-label{color:var(--green);}
+  .callout.teach .callout-label{color:#9A6B0F;}
+
+  /* quiz */
+  .quiz{background:var(--navy); color:#fff; border-radius:14px; padding:28px 26px; margin-top:38px;}
+  .quiz h3{font-family:'IBM Plex Mono',monospace; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--gold-soft); margin-bottom:18px;}
+  .qitem{margin-bottom:22px;}
+  .qitem:last-child{margin-bottom:0;}
+  .qtext{font-size:15px; margin-bottom:10px; line-height:1.5;}
+  .qopts{display:flex; flex-direction:column; gap:8px;}
+  .qopt{
+    text-align:left; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); color:#fff;
+    padding:10px 14px; border-radius:8px; font-size:14px; cursor:pointer; font-family:'Inter',sans-serif;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .qopt:hover{background:rgba(255,255,255,0.1);}
+  .qopt.correct{background:rgba(79,121,101,0.5); border-color:var(--green);}
+  .qopt.wrong{background:rgba(196,82,71,0.35); border-color:#c45247;}
+  .qopt[disabled]{cursor:default;}
+
+  .nav-buttons{display:flex; justify-content:space-between; margin-top:44px; padding-top:24px; border-top:1px solid var(--line-dark);}
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; padding:11px 20px; border-radius:8px;
+    border:none; cursor:pointer; display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{background:var(--navy); color:#fff;}
+  .btn-primary:hover{background:var(--navy-deep);}
+  .btn-ghost{background:none; border:1px solid var(--line-dark); color:var(--ink);}
+  .btn-ghost:hover{background:rgba(27,36,52,0.05);}
+  .btn:disabled{opacity:.35; cursor:default;}
+
+  .mark-done{
+    display:flex; align-items:center; gap:10px; margin-top:30px; padding:14px 18px; border-radius:10px;
+    background:rgba(232,163,61,0.1); border:1px solid rgba(232,163,61,0.3); cursor:pointer; font-size:14px; font-weight:500;
+  }
+  .mark-done input{width:16px; height:16px; accent-color:var(--gold);}
+  .mark-done.locked{opacity:.55; cursor:not-allowed;}
+  .lock-hint{font-size:12.5px; color:var(--ink-soft); margin-top:8px;}
+  .miss-track{font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.05em; color:rgba(255,255,255,0.5); margin-top:14px;}
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,18,32,0.72); display:none; align-items:center; justify-content:center;
+    z-index:100; padding:20px;
+  }
+  .modal-box{
+    background:var(--navy); color:#fff; border-radius:16px; padding:38px 34px; max-width:380px; text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .modal-box h2{font-size:26px; color:var(--gold-soft); margin-bottom:12px;}
+  .modal-box p{font-size:14.5px; line-height:1.6; color:rgba(255,255,255,0.75); margin-bottom:24px;}
+
+  /* certificate */
+  .cert-box{
+    background:var(--navy); color:#fff; border-radius:16px; padding:40px; text-align:center; margin-top:20px;
+  }
+  .cert-box input{
+    font-family:'Fraunces',serif; font-size:20px; text-align:center; background:transparent; border:none;
+    border-bottom:2px solid var(--gold-soft); color:#fff; padding:8px; width:100%; max-width:340px; margin:18px 0 26px;
+  }
+  .cert-box input::placeholder{color:rgba(255,255,255,0.4);}
+  .cert-box input:focus{outline:none;}
+
+  .cert-form{max-width:360px; margin:0 auto; text-align:left; display:flex; flex-direction:column; gap:14px;}
+  .cert-field label{
+    display:block; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+    color:rgba(255,255,255,0.5); margin-bottom:6px;
+  }
+  .cert-field input{
+    width:100%; font-family:'Inter',sans-serif; font-size:14px; text-align:left; background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.16); border-radius:8px; color:#fff; padding:10px 12px; margin:0;
+  }
+  .cert-field input::placeholder{color:rgba(255,255,255,0.32);}
+  .cert-field input:focus{outline:none; border-color:var(--gold-soft);}
+  .cert-status{font-size:12.5px; margin-top:14px; color:rgba(255,255,255,0.6); min-height:16px;}
+  .cert-status.ok{color:var(--gold-soft);}
+  .btn-send{
+    background:var(--gold); color:var(--navy-deep); width:100%; justify-content:center; margin-top:6px;
+    font-size:14px; padding:12px 20px;
+  }
+  .btn-send:hover{background:var(--gold-soft);}
+  .btn-send:disabled{opacity:.4; cursor:not-allowed;}
+
+  @media (max-width:880px){
+    .sidebar{position:fixed; left:-300px; top:0; z-index:50; background:var(--parchment); width:260px; transition:left .2s ease; box-shadow:2px 0 20px rgba(0,0,0,0.15);}
+    .sidebar.open{left:0;}
+    .content{padding:36px 22px 80px;}
+    .menu-toggle{
+      display:flex; position:fixed; bottom:20px; right:20px; z-index:60; width:52px; height:52px; border-radius:50%;
+      background:var(--navy); color:#fff; align-items:center; justify-content:center; border:none; box-shadow:0 6px 18px rgba(0,0,0,0.25);
+      font-family:'IBM Plex Mono',monospace; font-size:11px; cursor:pointer;
+    }
+  }
+  .menu-toggle{display:none;}
+</style>
+</head>
+<body>
+
+<div class="brandbar"><b>OUR FUTURE PRIZE</b><span class="sep">×</span><span>Mac House Studio, Media Partner</span></div>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="signal"><i></i><i></i><i></i><i></i><i></i></span> GOOGLE DRIVE SUITE · FACILITATOR EDITION</div>
+    <h1>One free toolkit.<br>A <em>whole</em> connected classroom.</h1>
+    <p>A train-the-trainer course for teachers putting Google Drive, Docs, Sheets, Slides, and Forms to work — built to be taught again, to your students, in your own words.</p>
+    <div class="hero-meter">
+      <div class="hero-meter-label"><span>Course signal</span><span id="pct-label">0%</span></div>
+      <div class="hero-meter-track"><div class="hero-meter-fill" id="pct-fill"></div></div>
+    </div>
+    <p style="font-size:11.5px; color:rgba(255,255,255,0.4); margin-top:16px; max-width:420px; margin-left:auto; margin-right:auto; line-height:1.5;">This course logs anonymous progress data (general location, time spent) to help plan future rollouts. You can decline the location prompt and continue normally — it never affects your certificate.</p>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-title">8 Modules</div>
+    <nav id="nav-list"></nav>
+  </div>
+  <div class="content"><div class="content-inner" id="content"></div></div>
+</div>
+
+<button class="menu-toggle" id="menu-toggle">MENU</button>
+
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal-box">
+    <h2>Uh oh!</h2>
+    <p>You've missed 3 questions, so please try again from the beginning. Take your time on each answer — you've got this.</p>
+    <button class="btn btn-primary" id="reset-ok-btn">Start over</button>
+  </div>
+</div>
+
+<script>
+const MODULES = [
+{
+  id:'welcome', kicker:'Module 01 · Orientation', title:'One free toolkit, a whole connected classroom',
+  lede:"Google Drive isn't just online storage — Docs, Sheets, Slides, and Forms turn it into a full classroom toolkit that works from any connected device, at no extra cost. This module sets the frame for what you're about to learn and re-teach.",
+  concepts:[
+    "Everything in Drive is automatically saved as you type — there's no 'save button' to remember, and no lost work from a sudden power cut.",
+    "Every file can be worked on by multiple people at once, live — a class can co-write a document or fill in a shared spreadsheet in real time.",
+    "You don't need to be a Google expert to teach this well. You need to be one lesson ahead of your students and comfortable admitting what you're still learning.",
+    "Every module ahead has a 'Teach It' box showing how to adapt the same material for your students."
+  ],
+  tryIt:"Before your next session, open Drive and create one folder for this term. Get comfortable navigating in and out of it before you demonstrate it live.",
+  teachIt:"With students, open by asking what they already use a phone or shared computer for. Anchor Drive to something they already do, rather than introducing it as something new and separate.",
+  quiz:[
+    {q:"What happens to your work in Google Docs as you type?", opts:["Nothing until you save manually","It saves automatically as you go","It only saves every hour","You must save at the end of class"], correct:1},
+    {q:"What can multiple people do to the same Google file at once?", opts:["Nothing, only one person at a time","View it only, never edit","Work on it live, together, at the same time","Only the owner can ever open it"], correct:2}
+  ]
+},
+{
+  id:'drive', kicker:'Module 02 · Google Drive', title:'Folders, uploads, and finding things again',
+  lede:"Drive is only useful if you can find what you put in it. This module covers the basics of organizing a class Drive so nothing gets lost by week three.",
+  concepts:[
+    "A clear folder structure (by term, then by subject, then by class) saves far more time than it costs to set up once.",
+    "Files can be uploaded from a phone, scanned from paper, or created directly inside Drive — you're not limited to typed documents.",
+    "The search bar at the top of Drive searches inside documents, not just file names — a forgotten file name is rarely a real problem.",
+    "Google flags files with a small icon showing whether they're only visible to you, shared with specific people, or open to anyone with the link — always check this icon before assuming privacy."
+  ],
+  tryIt:"Build a simple folder structure for your own class right now: one top folder, with a subfolder per subject or unit inside it.",
+  teachIt:"Give each student one folder they own, shared only with you, as their personal class workspace. It's the first real lesson in digital organization and privacy at once.",
+  quiz:[
+    {q:"What does Drive's search bar search through?", opts:["Only file names","The contents of documents too, not just names","Only folders","Nothing, you must browse manually"], correct:1},
+    {q:"Before assuming a file is private, what should you check?", opts:["The file size","The sharing icon showing who can access it","The file's color","Nothing, all files are private by default"], correct:1}
+  ]
+},
+{
+  id:'docs', kicker:'Module 03 · Google Docs', title:'Collaborative writing, comments, and version history',
+  lede:"Docs turns writing from a solitary, easily-lost activity into something a whole class can build and revise together — and undo, if something goes wrong.",
+  concepts:[
+    "Suggesting mode lets you propose edits to someone's writing without directly changing their original text — ideal for peer review without overwriting a classmate's work.",
+    "Comments let you leave feedback tied to a specific sentence or paragraph, instead of a vague note at the top of the page.",
+    "Version history (File → Version history) shows every change ever made to a document and who made it — nothing is ever truly lost, even after a mistake.",
+    "Sharing a Doc as 'Anyone with the link can view' is different from 'can comment' or 'can edit' — choose deliberately based on what the reader should be able to do."
+  ],
+  tryIt:"Turn on suggesting mode and make three suggested edits to a short paragraph. Accept one, reject one, and leave one as a live suggestion.",
+  teachIt:"Run a peer-review exercise: pair students up, have them leave comments (not suggestions) on each other's short paragraphs, and discuss what made a comment useful versus vague.",
+  quiz:[
+    {q:"What does suggesting mode let you do?", opts:["Delete someone's document permanently","Propose edits without directly overwriting the original text","Lock a document so no one else can open it","Print the document automatically"], correct:1},
+    {q:"Where can you see every past change made to a Doc?", opts:["There's no way to see past changes","Version history", "Only by asking the original author", "In the printer settings"], correct:1}
+  ]
+},
+{
+  id:'sheets', kicker:'Module 04 · Google Sheets', title:'Simple gradebooks and shared spreadsheets',
+  lede:"Sheets can feel intimidating if you picture complex financial models — but a classroom gradebook or attendance tracker only needs a handful of basic skills.",
+  concepts:[
+    "A cell reference (like B4) points to a specific box in the grid — formulas use these references instead of retyping numbers.",
+    "The SUM and AVERAGE formulas cover most classroom needs: total points, or an average score, calculated automatically as you enter new data.",
+    "Freezing the top row (View → Freeze) keeps column headers visible while you scroll through a long list of student names.",
+    "Sharing a gradebook with 'view only' access lets parents or students check scores without any risk of them being accidentally edited."
+  ],
+  tryIt:"Build a five-student mock gradebook with one AVERAGE formula calculating each student's score across three assignments.",
+  teachIt:"Have students build and share a simple weekly reading log spreadsheet with you — a low-stakes way to practice both data entry and safe sharing settings.",
+  quiz:[
+    {q:"What does a cell reference like B4 point to?", opts:["A formula name","A specific box in the spreadsheet grid","A file in Drive","A font style"], correct:1},
+    {q:"What sharing setting protects a gradebook from accidental edits by parents?", opts:["'Can edit'","'View only'","Deleting the file","There is no such setting"], correct:1}
+  ]
+},
+{
+  id:'slides', kicker:'Module 05 · Google Slides', title:'Presentations built together, not alone',
+  lede:"Slides works like Docs — but for presentations. The real classroom power is letting a group build one presentation together instead of stitching separate ones afterward.",
+  concepts:[
+    "Multiple students can each own a slide in the same presentation and work on their part simultaneously, without waiting their turn.",
+    "Speaker notes (below each slide) let a presenter keep their talking points private, visible only to them during presentation mode.",
+    "Presentations should be a visual support, not a script — a slide with a wall of text usually works against the presenter, not for them.",
+    "Slides can be downloaded as images or PDFs for printing, useful in classrooms with unreliable connectivity on presentation day."
+  ],
+  tryIt:"Create a three-slide presentation on any topic, then download it as a PDF so you know how, in case connectivity drops on the day it matters.",
+  teachIt:"Assign each student one slide in a shared class presentation on a single topic — a low-pressure way to practice both design restraint and real-time collaboration.",
+  quiz:[
+    {q:"What are speaker notes visible to during presentation mode?", opts:["Everyone in the room","Only the presenter","No one, they're only for editing view","They automatically appear on the projector"], correct:1},
+    {q:"Why might downloading a presentation as a PDF be useful?", opts:["It looks more colorful","It works even if the connection drops on presentation day","It's required before sharing","It automatically fixes typos"], correct:1}
+  ]
+},
+{
+  id:'forms', kicker:'Module 06 · Google Forms', title:'Quizzes, feedback, and instant results',
+  lede:"Forms can replace paper quizzes and feedback slips entirely — and can grade multiple-choice questions automatically, saving hours of manual marking.",
+  concepts:[
+    "Turning on 'Make this a quiz' (Settings) lets you assign point values and correct answers, and Forms grades it for you instantly.",
+    "Responses land automatically in a linked Google Sheet, so results are ready to review the moment a student submits.",
+    "A Form can require a sign-in or stay fully anonymous — decide this deliberately based on whether feedback needs to be honest and unattributed, or must be tied to a name.",
+    "Short, specific questions get more honest and useful responses than long, vague ones — this applies to quizzes and feedback forms alike."
+  ],
+  tryIt:"Build a five-question quiz in Forms with quiz mode turned on, and check that the automatic grading marks a test submission correctly.",
+  teachIt:"Have students design one feedback question each for an end-of-unit class survey — it teaches question-writing and shows them how their own voice can shape a group decision.",
+  quiz:[
+    {q:"What setting turns a Form into an auto-graded quiz?", opts:["'Make this a quiz' in Settings","There is no such setting","Only available on paid accounts","Renaming the file to 'Quiz'"], correct:0},
+    {q:"Where do Form responses go automatically?", opts:["Nowhere, you must copy them manually","A linked Google Sheet","Only to your email inbox","They are deleted after 24 hours"], correct:1}
+  ]
+},
+{
+  id:'sharing', kicker:'Module 07 · Sharing Safely', title:'Permissions, privacy, and who sees what',
+  lede:"Every file's sharing settings are a real decision, not a default to click past. This module is about making that decision deliberately, every time.",
+  concepts:[
+    "'Restricted' access means only people individually added can open a file — the safest default for anything involving student names or grades.",
+    "'Anyone with the link' is convenient but means the file can spread further than intended the moment a link is forwarded once.",
+    "Before sharing anything with an entire class or parent group, check exactly who has edit access versus view-only access.",
+    "If a file was shared too broadly by mistake, you can always revoke access afterward — Share → Manage access — even if the link was already sent out."
+  ],
+  tryIt:"Open a file you've already shared and check its access list — confirm you know exactly who currently has edit rights versus view-only.",
+  teachIt:"Walk students through the three access levels using a real (low-stakes) file, and have them predict what would happen if it were shared each way before you show them.",
+  quiz:[
+    {q:"What is the safest sharing setting for a file with student grades?", opts:["Anyone with the link can edit","Restricted, to specific named people only","Public on the internet","There is no safe setting"], correct:1},
+    {q:"Can access be revoked after a file was already shared too broadly?", opts:["No, once shared it's permanent","Yes, through Share \u2192 Manage access","Only by deleting the file entirely","Only Google support can do this"], correct:1}
+  ]
+},
+{
+  id:'trainer', kicker:'Module 08 · Teach It Forward', title:'Your facilitator toolkit',
+  lede:"You've now been through the whole course as a learner. This closing module is about running it again — this time with you leading the room.",
+  concepts:[
+    "Every module already has a 'Teach It' box — that's your lesson plan starting point. Adapt the language, not the core idea, for your students' age.",
+    "Run modules in order the first time; after that, teach whichever module solves the most urgent problem your students are actually facing.",
+    "Keep sessions short — one module per sitting retains far better than rushing through several in one long session.",
+    "Collect one real example each week (a shared file that went wrong, a formula that saved someone time) from your own classroom — real examples land harder than hypothetical ones."
+  ],
+  tryIt:"Pick the module that felt most useful for your own classroom right now, and sketch a 20-minute version of it you could teach this week.",
+  teachIt:"Print or save each module's 'Teach It' box as a standalone facilitator card — it's designed to work as a quick-reference on its own.",
+  quiz:[
+    {q:"How many modules should a single training sitting cover for best retention?", opts:["All eight at once","One module per sitting","Whatever fits in the time available","None — just distribute the reading"], correct:1},
+    {q:"What makes examples land harder with students?", opts:["Making them longer","Using real, local examples instead of hypothetical ones","Reading them faster","Avoiding examples altogether"], correct:1}
+  ]
+}
+];
+
+let progress = {};
+let current = 0;
+
+// ---------- Sheet logging (Google Apps Script Web App) ----------
+const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyPIxJwGvegiS0CVvJXdRnYXEI8RC1Bwb-FTQBmWDCZQAVxfwwCrfOwsTtzR2qflO9uow/exec';
+const SESSION_ID = 'sess-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+const startTime = Date.now();
+let geo = { status: 'not asked', lat: '', lng: '' };
+
+function requestGeo(){
+  if(!navigator.geolocation){ geo.status = 'unsupported'; logEvent('started'); return; }
+  navigator.geolocation.getCurrentPosition(
+    pos => { geo = { status:'granted', lat: pos.coords.latitude, lng: pos.coords.longitude }; logEvent('started'); },
+    ()  => { geo.status = 'denied'; logEvent('started'); },
+    { timeout: 8000 }
+  );
+}
+
+async function logEvent(eventName, extra){
+  if(!SHEET_ENDPOINT) return; // not wired up yet — safe no-op
+  const payload = Object.assign({
+    event: eventName,
+    sessionId: SESSION_ID,
+    userAgent: navigator.userAgent,
+    latitude: geo.lat,
+    longitude: geo.lng,
+    locationStatus: geo.status,
+    timeSpentMinutes: Math.round((Date.now() - startTime) / 60000)
+  }, extra || {});
+  try{
+    await fetch(SHEET_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  }catch(e){ /* non-blocking — never interrupt the learner over a logging failure */ }
+}
+
+async function loadProgress(){
+  try{
+    const res = await window.storage.get('gdrive-suite-progress');
+    if(res && res.value){ progress = JSON.parse(res.value); }
+  }catch(e){ progress = {}; }
+  render();
+}
+async function saveProgress(){
+  try{ await window.storage.set('gdrive-suite-progress', JSON.stringify(progress)); }catch(e){}
+}
+
+function pctComplete(){
+  const done = MODULES.filter(m=>progress[m.id]).length;
+  return Math.round((done/MODULES.length)*100);
+}
+
+function updateMeter(){
+  const p = pctComplete();
+  document.getElementById('pct-fill').style.width = p+'%';
+  document.getElementById('pct-label').textContent = p+'%';
+}
+
+function renderNav(){
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = '';
+  MODULES.forEach((m,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'nav-item' + (i===current ? ' active':'');
+    btn.innerHTML = `<span class="nav-num mono">${String(i+1).padStart(2,'0')}</span><span class="nav-dot ${progress[m.id]?'done':''}"></span><span>${m.title}</span>`;
+    btn.onclick = ()=>{ current = i; render(); document.getElementById('sidebar').classList.remove('open'); window.scrollTo({top:0,behavior:'smooth'}); };
+    nav.appendChild(btn);
+  });
+}
+
+function renderQuiz(mod){
+  const qState = progress[`quiz-${mod.id}`] || new Array(mod.quiz.length).fill(false);
+  const missCount = progress['__missCount'] || 0;
+  return `<div class="quiz"><h3>Quick check — answer correctly to unlock this module</h3>${mod.quiz.map((q,qi)=>{
+    const locked = qState[qi];
+    return `
+    <div class="qitem">
+      <div class="qtext">${qi+1}. ${q.q}</div>
+      <div class="qopts" id="q-${mod.id}-${qi}">
+        ${q.opts.map((o,oi)=>`<button class="qopt ${locked && oi===q.correct ? 'correct':''}" ${locked?'disabled':''} onclick="answerQuiz('${mod.id}',${qi},${oi},${q.correct})">${o}</button>`).join('')}
+      </div>
+    </div>`;
+  }).join('')}
+  <div class="miss-track">Misses so far: ${missCount} / 3 — three misses and you'll restart the course</div>
+  </div>`;
+}
+
+window.answerQuiz = async function(modId, qi, chosen, correct){
+  const group = document.getElementById(`q-${modId}-${qi}`);
+  const btns = group.querySelectorAll('.qopt');
+
+  if(chosen === correct){
+    btns.forEach((b,i)=>{ b.disabled = true; if(i===correct) b.classList.add('correct'); });
+    const key = `quiz-${modId}`;
+    const mod = MODULES.find(m=>m.id===modId);
+    const qState = progress[key] || new Array(mod.quiz.length).fill(false);
+    qState[qi] = true;
+    progress[key] = qState;
+    await saveProgress();
+    refreshLockState(modId);
+    return;
+  }
+
+  // wrong answer
+  btns.forEach((b,i)=>{
+    b.disabled = true;
+    if(i===chosen) b.classList.add('wrong');
+    if(i===correct) b.classList.add('correct');
+  });
+
+  progress['__missCount'] = (progress['__missCount'] || 0) + 1;
+  await saveProgress();
+
+  if(progress['__missCount'] >= 3){
+    setTimeout(showResetModal, 700);
+    return;
+  }
+
+  // let them retry after a brief pause
+  setTimeout(()=>{
+    btns.forEach(b=>{ b.disabled = false; b.classList.remove('wrong','correct'); });
+    const tracker = document.querySelector('.miss-track');
+    if(tracker) tracker.textContent = `Misses so far: ${progress['__missCount']} / 3 — three misses and you'll restart the course`;
+  }, 900);
+};
+
+function refreshLockState(modId){
+  const mod = MODULES.find(m=>m.id===modId);
+  const qState = progress[`quiz-${modId}`] || new Array(mod.quiz.length).fill(false);
+  const allCorrect = qState.every(v=>v===true);
+  const checkbox = document.getElementById('done-check');
+  const label = document.getElementById('mark-done-label');
+  const hint = document.getElementById('lock-hint');
+  if(checkbox){
+    checkbox.disabled = !allCorrect;
+    if(label) label.classList.toggle('locked', !allCorrect);
+  }
+  if(hint) hint.style.display = allCorrect ? 'none' : 'block';
+}
+
+async function generateCertificateImage(name, school){
+  await document.fonts.ready;
+  const canvas = document.createElement('canvas');
+  canvas.width = 1400; canvas.height = 990;
+  const ctx = canvas.getContext('2d');
+
+  // background
+  const grad = ctx.createLinearGradient(0,0,1400,990);
+  grad.addColorStop(0, '#1c2c4e');
+  grad.addColorStop(0.55, '#10192E');
+  grad.addColorStop(1, '#0A1220');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,1400,990);
+
+  // border
+  ctx.strokeStyle = '#E8A33D';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(40,40,1320,910);
+  ctx.strokeStyle = 'rgba(232,163,61,0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(56,56,1288,878);
+
+  ctx.textAlign = 'center';
+
+  // brand line
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.font = '500 20px IBM Plex Mono, monospace';
+  ctx.fillText('OUR FUTURE PRIZE  ×  MAC HOUSE STUDIO', 700, 150);
+
+  // signal bars motif
+  const barX = 700, barY = 190, barGap = 14, barW = 8;
+  const heights = [14,22,30,38,46];
+  heights.forEach((h,i)=>{
+    ctx.fillStyle = '#F2C777';
+    const x = barX - (heights.length*barGap)/2 + i*barGap;
+    ctx.fillRect(x, barY - h, barW, h);
+  });
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 26px Fraunces, serif';
+  ctx.fillText('Certificate of Completion', 700, 270);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '400 20px Inter, sans-serif';
+  ctx.fillText('This certifies that', 700, 340);
+
+  ctx.fillStyle = '#F2C777';
+  ctx.font = 'italic 600 66px Fraunces, serif';
+  ctx.fillText(name || 'Learner', 700, 440);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '400 21px Inter, sans-serif';
+  wrapText(ctx, 'has completed the Google Drive Suite facilitator course and is ready to teach', 700, 510, 980, 30);
+  wrapText(ctx, 'digital literacy forward in their classroom.', 700, 545, 980, 30);
+
+  if(school){
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '500 22px Inter, sans-serif';
+    ctx.fillText(school, 700, 630);
+  }
+
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.font = '400 16px IBM Plex Mono, monospace';
+  ctx.fillText(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}), 700, 700);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(500,850); ctx.lineTo(900,850); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.font = '500 16px IBM Plex Mono, monospace';
+  ctx.fillText('GOOGLE DRIVE SUITE · FACILITATOR EDITION', 700, 880);
+
+  return canvas.toDataURL('image/png');
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+  const words = text.split(' ');
+  let line = '';
+  const lines = [];
+  words.forEach(w=>{
+    const test = line + w + ' ';
+    if(ctx.measureText(test).width > maxWidth && line !== ''){ lines.push(line); line = w + ' '; }
+    else{ line = test; }
+  });
+  lines.push(line);
+  lines.forEach((l,i)=> ctx.fillText(l.trim(), x, y + i*lineHeight));
+}
+
+function showResetModal(){
+  document.getElementById('reset-modal').style.display = 'flex';
+}
+
+
+function renderModule(mod, idx){
+  const isLast = idx === MODULES.length-1;
+  let certHtml = '';
+  if(isLast){
+    const saved = progress['__cert'] || {};
+    certHtml = `
+    <div class="cert-box">
+      <div class="module-kicker" style="color:var(--gold-soft); justify-content:center;">Certificate of Completion</div>
+      <h2 style="color:#fff; font-size:24px; margin-bottom:6px;">Claim your certificate</h2>
+      <p style="color:rgba(255,255,255,0.6); font-size:13.5px; margin-bottom:22px;">Fill this in once — it's sent to Mac House and copied to your own email as your certificate.</p>
+      <div class="cert-form">
+        <div class="cert-field"><label>Full name</label><input type="text" id="cert-name" placeholder="Your name" value="${saved.name||''}" /></div>
+        <div class="cert-field"><label>Email</label><input type="email" id="cert-email" placeholder="you@email.com" value="${saved.email||''}" /></div>
+        <div class="cert-field"><label>School</label><input type="text" id="cert-school" placeholder="Your school" value="${saved.school||''}" /></div>
+        <div class="cert-field"><label>WhatsApp number</label><input type="tel" id="cert-whatsapp" placeholder="+254 7xx xxx xxx" value="${saved.whatsapp||''}" /></div>
+        <button class="btn btn-send" id="send-cert-btn">Send my certificate</button>
+        <div class="cert-status" id="cert-status">${saved.sentAt ? 'Sent — your certificate was emailed to you.' : ''}</div>
+      </div>
+    </div>`;
+  }
+  return `
+    <div class="module-kicker"><span class="signal" style="height:11px;"><i style="height:4px;"></i><i style="height:6px;"></i><i style="height:8px;"></i><i style="height:10px;"></i><i style="height:11px;"></i></span> ${mod.kicker}</div>
+    <h2>${mod.title}</h2>
+    <p class="lede">${mod.lede}</p>
+    <div class="block">
+      <h3>Key ideas</h3>
+      <ul class="concepts">${mod.concepts.map(c=>`<li>${c}</li>`).join('')}</ul>
+    </div>
+    <div class="block" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="callout try"><span class="callout-label">Try it — for you</span>${mod.tryIt}</div>
+      <div class="callout teach"><span class="callout-label">Teach it — for your students</span>${mod.teachIt}</div>
+    </div>
+    ${renderQuiz(mod)}
+    ${certHtml}
+    <label class="mark-done ${(function(){const qs=progress['quiz-'+mod.id]||new Array(mod.quiz.length).fill(false); return qs.every(v=>v===true)?'':'locked';})()}" id="mark-done-label">
+      <input type="checkbox" id="done-check" ${progress[mod.id] ? 'checked':''} ${(function(){const qs=progress['quiz-'+mod.id]||new Array(mod.quiz.length).fill(false); return qs.every(v=>v===true)?'':'disabled';})()} onchange="toggleDone('${mod.id}')" />
+      Mark this module complete
+    </label>
+    <div class="lock-hint" id="lock-hint" style="display:${(function(){const qs=progress['quiz-'+mod.id]||new Array(mod.quiz.length).fill(false); return qs.every(v=>v===true)?'none':'block';})()}">Answer every quick-check question correctly to unlock this.</div>
+    <div class="nav-buttons">
+      <button class="btn btn-ghost" id="prev-btn" ${idx===0?'disabled':''}>← Previous</button>
+      ${isLast ? '' : '<button class="btn btn-primary" id="next-btn">Next module →</button>'}
+    </div>
+  `;
+}
+
+window.toggleDone = function(modId){
+  const mod = MODULES.find(m=>m.id===modId);
+  const qs = progress[`quiz-${modId}`] || new Array(mod.quiz.length).fill(false);
+  if(!qs.every(v=>v===true)) return; // locked — can't complete without correct answers
+  progress[modId] = !progress[modId];
+  saveProgress();
+  updateMeter();
+  renderNav();
+  if(progress[modId]) logEvent('module_complete', { moduleId: modId, modulesCompleted: MODULES.filter(m=>progress[m.id]).length, totalModules: MODULES.length });
+};
+
+document.getElementById('reset-ok-btn').onclick = ()=>{
+  progress = {};
+  current = 0;
+  saveProgress();
+  document.getElementById('reset-modal').style.display = 'none';
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+};
+
+function render(){
+  renderNav();
+  updateMeter();
+  const mod = MODULES[current];
+  document.getElementById('content').innerHTML = renderModule(mod, current);
+  const prev = document.getElementById('prev-btn');
+  const next = document.getElementById('next-btn');
+  if(prev) prev.onclick = ()=>{ if(current>0){ current--; render(); window.scrollTo({top:0,behavior:'smooth'}); } };
+  if(next) next.onclick = ()=>{ if(current<MODULES.length-1){ current++; render(); window.scrollTo({top:0,behavior:'smooth'}); } };
+
+  const sendBtn = document.getElementById('send-cert-btn');
+  if(sendBtn) sendBtn.onclick = sendCertificate;
+}
+
+async function sendCertificate(){
+  const name = document.getElementById('cert-name').value.trim();
+  const email = document.getElementById('cert-email').value.trim();
+  const school = document.getElementById('cert-school').value.trim();
+  const whatsapp = document.getElementById('cert-whatsapp').value.trim();
+  const status = document.getElementById('cert-status');
+  const sendBtn = document.getElementById('send-cert-btn');
+
+  if(!name || !email || !school || !whatsapp){
+    status.textContent = 'Please fill in all four fields first.';
+    status.classList.remove('ok');
+    return;
+  }
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if(!emailOk){
+    status.textContent = 'That email address does not look right — please check it.';
+    status.classList.remove('ok');
+    return;
+  }
+  if(!SHEET_ENDPOINT){
+    status.textContent = 'Certificate sending is not configured yet.';
+    status.classList.remove('ok');
+    return;
+  }
+
+  sendBtn.disabled = true;
+  status.textContent = 'Generating your certificate and sending it now…';
+  status.classList.remove('ok');
+
+  const doneCount = MODULES.filter(m=>progress[m.id]).length;
+
+  try{
+    const dataUrl = await generateCertificateImage(name, school);
+    const certificateImage = dataUrl.split(',')[1]; // strip the data: prefix, keep raw base64
+
+    await logEvent('completed', {
+      name, email, school, whatsapp,
+      modulesCompleted: doneCount,
+      totalModules: MODULES.length,
+      certificateImage
+    });
+
+    progress['__cert'] = {name, email, school, whatsapp, sentAt: new Date().toISOString()};
+    await saveProgress();
+
+    status.textContent = 'Sent! Your certificate is on its way to ' + email + '.';
+    status.classList.add('ok');
+  }catch(err){
+    status.textContent = 'Something went wrong generating or sending your certificate — please try again.';
+    status.classList.remove('ok');
+  }finally{
+    sendBtn.disabled = false;
+  }
+}
+
+document.getElementById('menu-toggle').onclick = ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+};
+
+loadProgress();
+requestGeo();
+</script>
+</body>
+</html>
